@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Infografía - Álgebra Relacional con Entity Framework</title>
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.6;
+        background: #f2f4f8;
+        padding: 25px;
+        color: #333;
+    }
+    .container {
+        width: 90%;
+        margin: auto;
+        background: white;
+        padding: 35px;
+        border-radius: 12px;
+        box-shadow: 0 4px 25px rgba(0,0,0,0.15);
+    }
+    h1, h2, h3 {
+        color: #1d3f72;
+        font-weight: 700;
+    }
+    .section {
+        margin-bottom: 40px;
+        padding: 20px;
+        background: #e8eef6;
+        border-radius: 8px;
+        border-left: 6px solid #1d3f72;
+    }
+    ul {
+        margin-left: 20px;
+    }
+    .code-box {
+        background: #1e1e1e;
+        color: #dcdcdc;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: Consolas, monospace;
+        white-space: pre-wrap;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+    .sub-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #14345c;
+        margin-top: 20px;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Álgebra Relacional - Operaciones Unarias y Binarias</h1>
+<h2>Actividad Práctica utilizando ADO.NET Entity Framework</h2>
+
+<!-- INTRODUCCIÓN -->
+<div class="section">
+<h3>¿Qué es el Álgebra Relacional?</h3>
+<p>
+El <strong>álgebra relacional</strong> es un lenguaje formal utilizado en bases de datos 
+relacionales para describir cómo se pueden consultar, transformar y manipular datos.  
+Fue propuesta por Edgar F. Codd, creador del modelo relacional.  
+Su importancia radica en que proporciona un conjunto pequeño y poderoso de 
+operaciones que permiten construir consultas complejas de manera estructurada y matemática.
+</p>
+
+<p>El álgebra relacional trabaja sobre <strong>relaciones (tablas)</strong> y genera nuevas relaciones como resultado.  
+Estas operaciones inspiran el funcionamiento interno de <strong>lenguajes como SQL y LINQ</strong>.</p>
+
+<p>
+En esta actividad se aplican estas operaciones usando  
+<strong>Entity Framework</strong> con las bases de datos <strong>Northwind</strong> y <strong>Pubs</strong>.
+</p>
+</div>
+
+<!-- OPERACIONES UNARIAS -->
+<div class="section">
+<h3>Operaciones Unarias</h3>
+<p>
+Las operaciones unarias actúan sobre una sola relación (tabla o consulta).  
+Permiten seleccionar filas, elegir columnas o renombrar atributos.  
+Son esenciales para simplificar y preparar los datos antes de combinarlos.
+</p>
+
+<!-- SELECCIÓN -->
+<h4 class="sub-title">1. Selección (σ) — Filtra filas según condiciones</h4>
+<p>
+La operación de <strong>selección</strong> permite obtener únicamente aquellas filas que cumplen una condición lógica.  
+Las condiciones pueden incluir comparaciones, rangos, operadores lógicos, coincidencias de texto, etc.
+</p>
+
+<p><strong>Ejemplo en Entity Framework:</strong></p>
+<div class="code-box">
+// Obtener productos de la categoría 3 cuyo precio es mayor a 20
+var productos = db.Products
+                 .Where(p => p.UnitPrice > 20 && p.CategoryID == 3)
+                 .ToList();
+</div>
+
+<!-- PROYECCIÓN -->
+<h4 class="sub-title">2. Proyección (π) — Devuelve columnas específicas</h4>
+<p>
+La <strong>proyección</strong> selecciona un subconjunto de columnas de una tabla.  
+Sirve para obtener solo la información necesaria, y puede eliminar duplicados.
+</p>
+
+<div class="code-box">
+var clientes = db.Customers
+                 .Select(c => new { c.CompanyName, c.City })
+                 .Distinct()
+                 .ToList();
+</div>
+
+<!-- RENOMBRAMIENTO -->
+<h4 class="sub-title">3. Renombramiento (ρ) — Cambiar nombres de columnas o relaciones</h4>
+<p>
+Permite cambiar nombres de atributos para hacerlos más claros, evitar ambigüedad o preparar datos para combinarlos.
+</p>
+
+<div class="code-box">
+var empleados = db.Employees
+                  .Select(e => new {
+                      NombreCompleto = e.FirstName + " " + e.LastName,
+                      Puesto = e.Title
+                  })
+                  .ToList();
+</div>
+</div>
+
+<!-- OPERACIONES BINARIAS -->
+<div class="section">
+<h3>Operaciones Binarias</h3>
+<p>
+Las operaciones binarias combinan dos relaciones (tablas o resultados de consultas).  
+Permiten unir conjuntos, encontrar diferencias o generar combinaciones totales.
+</p>
+
+<!-- UNION -->
+<h4 class="sub-title">1. Unión (∪) — Combina resultados y elimina duplicados</h4>
+<p>
+La operación de <strong>unión</strong> combina datos de dos relaciones compatibles y elimina duplicados.  
+Ambas relaciones deben tener la misma cantidad de columnas y tipos de datos.
+</p>
+
+<div class="code-box">
+// Ciudades de clientes y proveedores
+var unionQuery = db.Customers.Select(c => c.City)
+                  .Union(db.Suppliers.Select(s => s.City))
+                  .ToList();
+</div>
+
+<!-- DIFERENCIA -->
+<h4 class="sub-title">2. Diferencia (−) — Filas que están en A pero no en B</h4>
+<p>
+La operación <strong>diferencia</strong> devuelve los elementos presentes en la primera relación  
+pero ausentes en la segunda.  
+Es útil para detectar ausencias, exclusiones o inconsistencias.
+</p>
+
+<div class="code-box">
+var diferencia = db.Customers.Select(c => c.City)
+                   .Except(db.Suppliers.Select(s => s.City))
+                   .ToList();
+</div>
+
+<!-- PRODUCTO CARTESIANO -->
+<h4 class="sub-title">3. Producto Cartesiano (×) — Combina todas las filas de dos relaciones</h4>
+<p>
+El <strong>producto cartesiano</strong> combina cada fila de una tabla con cada fila de otra.  
+Es la base para operaciones más avanzadas como los <strong>joins</strong>.  
+Aunque genera muchos resultados, es útil cuando se necesita comparar todos contra todos.
+</p>
+
+<div class="code-box">
+var producto = db.Categories
+                 .SelectMany(cat => db.Products,
+                     (cat, prod) => new {
+                         Categoria = cat.CategoryName,
+                         Producto = prod.ProductName
+                     })
+                 .ToList();
+</div>
+</div>
+
+<!-- ENTREGABLES -->
+<div class="section">
+<h3>Entregables de la Actividad</h3>
+<ul>
+    <li><strong>Informe Técnico (PDF):</strong>  
+        Debe incluir descripción del modelo, código utilizado, resultados y conclusiones.
+    </li>
+    <li><strong>Exposición Oral:</strong>  
+        Demostración en vivo del código, explicación de operaciones y respuestas a preguntas técnicas.
+    </li>
+    <li><strong>Repositorio en GitHub:</strong>
+        <ul>
+            <li>Código del proyecto</li>
+            <li>Modelo de datos y DbContext</li>
+            <li>Consultas del álgebra relacional</li>
+            <li>README con instrucciones de ejecución</li>
+        </ul>
+    </li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>
